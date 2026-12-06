@@ -144,6 +144,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .intro #start .tap{animation:bIn .8s ease-out 1.65s both}
 .intro #start .sbtns{animation:bIn .8s ease-out 1.8s both}
 .intro .hud,.intro #time{animation:bIn .8s ease-out 2s both}
+.intro #nameOv>*{animation:bIn .9s ease-out 1.05s both}
 </style>
 </head>
 <body class="intro">
@@ -904,7 +905,7 @@ requestAnimationFrame(frame);
 }
 </script>
 <script>{const b=document.body;let on=true;const end=()=>{if(!on)return;on=false;b.classList.remove('intro');removeEventListener('pointerdown',skip,true)};
-function skip(e){if(on){e.stopPropagation();e.preventDefault();end()}}
+function skip(e){if(!on)return;const n=document.getElementById('nameOv');if(n&&!n.classList.contains('hide')){end();return}e.stopPropagation();e.preventDefault();end()}
 addEventListener('pointerdown',skip,true);setTimeout(end,2900);}</script>
 </body>
 </html>
