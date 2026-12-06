@@ -47,6 +47,7 @@ td.nm{font-weight:700;color:var(--ice);white-space:normal}
 .lb{font-weight:500;opacity:.75;margin-left:4px}
 .same{font-size:11px;font-weight:500;color:var(--sun);margin-left:6px}
 .noteRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 10px}.noteRow input{height:40px;flex:1;min-width:160px}.noteRow button{min-height:40px}.noteRow small{opacity:.55;font-size:12px;flex-basis:100%}
+.legend{font-size:13px;line-height:1.55;opacity:.8;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}.legend p{margin:0 0 4px}.legend p:last-child{margin:0}
 .tag{font-size:12px;padding:2px 8px;border-radius:9px;background:#ffffff12}
 @media(max-width:560px){.kpi b{font-size:21px}td,th{padding:8px 5px;font-size:14px}.hm{display:none}}
 </style>
@@ -68,6 +69,12 @@ td.nm{font-weight:700;color:var(--ice);white-space:normal}
   <section id="dash" hidden>
     <div class="kpi" id="kpi"></div>
     <h2>Oyuncular</h2>
+    <div class="legend">
+      <p><span class="dv" style="background:hsl(200 80% 72%)">E5F6</span> <b>Cihaz kodu:</b> Her telefon ya da tarayıcının kendi kodu. İsimler aynı olsa bile kod farklıysa farklı cihazdır. Aynı kişi hem Safari'den hem uygulamadan oynarsa iki ayrı kod görünür.</p>
+      <p><b>Renkler:</b> Bir anlamı yok, sadece kodları gözle ayırmak için. Aynı cihaz her zaman aynı rengi alır.</p>
+      <p><span class="same" style="margin:0">aynı isim</span> Bu isim birden fazla cihazda kullanılmış. Kodlara bakarak kim olduğunu ayır.</p>
+      <p><span class="lb" style="margin:0;color:var(--ice)">(not)</span> Bir oyuncuya dokunup yazdığın not. Sadece senin tarayıcında durur.</p>
+    </div>
     <div class="scroll"><table><thead><tr><th>İsim</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n hm">Toplam süre</th><th class="n">Son oyun</th></tr></thead><tbody id="players"></tbody></table></div>
     <h2 id="gTitle">Son oyunlar</h2>
     <div class="noteRow" id="noteRow" hidden><input id="noteIn" maxlength="40" placeholder="Bu cihaz kimin? Örn: Mert telefon"><button class="ghost" id="noteSave">Kaydet</button><small>Not sadece bu tarayıcıda saklanır, kimse görmez.</small></div>
