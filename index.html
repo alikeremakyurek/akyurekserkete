@@ -485,7 +485,7 @@ function frame(now){
   if(state!=='start'&&state!=='paused'&&state!=='resume'){
     for(const b of bullets){b.x+=b.vx*gdt;b.y+=b.vy*gdt;b.life+=gdt}
     bullets=bullets.filter(b=>b.life<1||(b.x>-60&&b.x<W+60&&b.y>-60&&b.y<H+60));
-  }else idleDemo(dt);
+  }else if(state==='start')idleDemo(dt);
   for(const p of parts){p.vy+=(p.g||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const dr=p.dr||.96;p.vx*=dr;p.vy*=dr;p.m+=dt;if(p.vr)p.rot+=p.vr*dt}
   for(const f of fx)f.m+=dt;fx=fx.filter(f=>f.m<f.l+(f.d||0)||(f.hold&&state!=='play'));
   if(state==='dying'){const h=fx.find(f=>f.k==='bh');if(h&&h.m<.6)for(const b of bullets){const q=Math.min(1,dt*(3+h.m*14));b.x+=(h.x-b.x)*q;b.y+=(h.y-b.y)*q;b.vx*=.9;b.vy*=.9}else if(h&&h.m>.62)bullets=[]}
