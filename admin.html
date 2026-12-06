@@ -43,6 +43,10 @@ tr.sel{background:#7cf3ff14}
 td.nm{font-weight:700;color:var(--ice);white-space:normal}
 .scroll{overflow-x:auto}
 .empty{opacity:.6;padding:18px 0}
+.dv{display:inline-block;font:700 11px/1 ui-monospace,Menlo,monospace;letter-spacing:.04em;padding:3px 6px;border-radius:7px;margin-left:6px;vertical-align:2px;color:#06221f}
+.lb{font-weight:500;opacity:.75;margin-left:4px}
+.same{font-size:11px;font-weight:500;color:var(--sun);margin-left:6px}
+.noteRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:-2px 0 10px}.noteRow input{height:40px;flex:1;min-width:160px}.noteRow button{min-height:40px}.noteRow small{opacity:.55;font-size:12px;flex-basis:100%}
 .tag{font-size:12px;padding:2px 8px;border-radius:9px;background:#ffffff12}
 @media(max-width:560px){.kpi b{font-size:21px}td,th{padding:8px 5px;font-size:14px}.hm{display:none}}
 </style>
@@ -66,6 +70,7 @@ td.nm{font-weight:700;color:var(--ice);white-space:normal}
     <h2>Oyuncular</h2>
     <div class="scroll"><table><thead><tr><th>İsim</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n hm">Toplam süre</th><th class="n">Son oyun</th></tr></thead><tbody id="players"></tbody></table></div>
     <h2 id="gTitle">Son oyunlar</h2>
+    <div class="noteRow" id="noteRow" hidden><input id="noteIn" maxlength="40" placeholder="Bu cihaz kimin? Örn: Mert telefon"><button class="ghost" id="noteSave">Kaydet</button><small>Not sadece bu tarayıcıda saklanır, kimse görmez.</small></div>
     <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th class="n hm">Kıl payı</th><th class="n hm">Seviye</th><th>Yakalayan</th><th class="hm">Arena</th></tr></thead><tbody id="games"></tbody></table></div>
   </section>
 </main>
@@ -94,15 +99,22 @@ async function load(){
     const j=await r.json();if(!r.ok)throw new Error(j.message||'Veri alınamadı');all.push(...j);if(j.length<1000)break}
   rows=all.map(g=>({...g,d:new Date(g.created_at)}));render();
 }
+let notes={};try{notes=JSON.parse(localStorage.getItem('erk-adm-notes')||'{}')}catch(e){}
+function code(pid){return String(pid||'').replace(/[^a-z0-9]/gi,'').slice(-4).toUpperCase()||'----'}
+function hue(pid){let h=0;for(const c of String(pid))h=(h*31+c.charCodeAt(0))%360;return h}
+function chip(pid){return `<span class="dv" style="background:hsl(${hue(pid)} 80% 72%)" title="Cihaz kodu">${esc(code(pid))}</span>`}
+function lbl(pid){return notes[pid]?`<span class="lb">(${esc(notes[pid])})</span>`:''}
 function render(){
   const by={};for(const g of rows){const p=by[g.pid]||(by[g.pid]={pid:g.pid,name:g.name,best:0,n:0,secs:0,last:g.d});p.n++;p.secs+=g.secs;p.best=Math.max(p.best,g.score);if(g.d>p.last){p.last=g.d;p.name=g.name}}
   const ps=Object.values(by).sort((a,b)=>b.best-a.best);
+  const nc={};for(const p of ps){const k=p.name.trim().toLocaleLowerCase('tr');nc[k]=(nc[k]||0)+1}
   const today=new Date();today.setHours(0,0,0,0);
   $('kpi').innerHTML=`<div><b>${ps.length}</b><small>Oyuncu</small></div><div><b>${rows.length}</b><small>Toplam oyun</small></div><div><b>${rows.filter(g=>g.d>=today).length}</b><small>Bugün</small></div>`;
-  $('players').innerHTML=ps.length?ps.map((p,i)=>`<tr class="p${sel===p.pid?' sel':''}" tabindex="0" data-pid="${esc(p.pid)}"><td class="nm">${i+1}. ${esc(p.name)}</td><td class="n">${p.best.toFixed(1)} sn</td><td class="n">${p.n}</td><td class="n hm">${fmtT(p.secs)}</td><td class="n">${ago(p.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Henüz kayıt yok. Arkadaşların oynadıkça burada görünecek.</td></tr>';
+  $('players').innerHTML=ps.length?ps.map((p,i)=>`<tr class="p${sel===p.pid?' sel':''}" tabindex="0" data-pid="${esc(p.pid)}"><td class="nm">${i+1}. ${esc(p.name)}${lbl(p.pid)}${chip(p.pid)}${nc[p.name.trim().toLocaleLowerCase('tr')]>1?'<span class="same">aynı isim</span>':''}</td><td class="n">${p.best.toFixed(1)} sn</td><td class="n">${p.n}</td><td class="n hm">${fmtT(p.secs)}</td><td class="n">${ago(p.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Henüz kayıt yok. Arkadaşların oynadıkça burada görünecek.</td></tr>';
   const gs=sel?rows.filter(g=>g.pid===sel):rows.slice(0,100);
-  $('gTitle').textContent=sel?`${by[sel]?.name||''} · tüm oyunları (${gs.length})`:'Son 100 oyun';
-  $('games').innerHTML=gs.map(g=>`<tr><td>${when(g.d)}</td><td>${esc(g.name)}</td><td class="n">${(+g.score).toFixed(1)}</td><td class="n hm">${g.grazes}</td><td class="n hm">${g.level}</td><td>${esc(g.killed_by||'')}</td><td class="hm"><span class="tag">${esc(AR[g.arena]||g.arena||'')}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Oyun yok.</td></tr>';
+  $('gTitle').textContent=sel?`${by[sel]?.name||''} [${code(sel)}] · tüm oyunları (${gs.length})`:'Son 100 oyun';
+  $('noteRow').hidden=!sel;if(sel){$('noteIn').value=notes[sel]||''}
+  $('games').innerHTML=gs.map(g=>`<tr><td>${when(g.d)}</td><td>${esc(g.name)}${chip(g.pid)}</td><td class="n">${(+g.score).toFixed(1)}</td><td class="n hm">${g.grazes}</td><td class="n hm">${g.level}</td><td>${esc(g.killed_by||'')}</td><td class="hm"><span class="tag">${esc(AR[g.arena]||g.arena||'')}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Oyun yok.</td></tr>';
 }
 function show(on){$('login').hidden=on;$('dash').hidden=!on;$('tools').hidden=!on}
 function logout(){tok=null;try{sessionStorage.removeItem('erk-tok')}catch(e){}show(false)}
@@ -111,6 +123,8 @@ $('login').addEventListener('submit',async e=>{e.preventDefault();$('err').textC
   try{await login($('em').value.trim(),$('pw').value);show(true);await load()}catch(x){$('err').textContent=x.message}});
 $('players').addEventListener('click',e=>{const tr=e.target.closest('tr[data-pid]');if(!tr)return;sel=sel===tr.dataset.pid?null:tr.dataset.pid;render()});
 $('players').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+$('noteSave').addEventListener('click',()=>{if(!sel)return;const v=$('noteIn').value.trim().slice(0,40);if(v)notes[sel]=v;else delete notes[sel];try{localStorage.setItem('erk-adm-notes',JSON.stringify(notes))}catch(e){}render()});
+$('noteIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('noteSave').click()});
 $('reload').addEventListener('click',()=>load().catch(x=>alert(x.message)));
 $('logout').addEventListener('click',logout);
 if(tok){show(true);load().catch(x=>{$('err').textContent=x.message})}
