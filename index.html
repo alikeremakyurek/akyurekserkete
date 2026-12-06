@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Erkete</title>
+<meta name="theme-color" content="#0c1517">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -349,6 +356,7 @@ $('nameIn').addEventListener('pointerdown',e=>e.stopPropagation());
 $('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&$('nameIn').value.trim())$('nameOk').click()});
 $('nameOk').addEventListener('click',e=>{e.stopPropagation();const v=$('nameIn').value.trim().slice(0,20);if(!v)return;pname=v;SS('erkete-name',v);$('nameIn').blur();$('nameOv').classList.add('hide');$('start').classList.remove('hide');lockerOpen=false});
 if(SB_ON&&!pname)askName();
+if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
 function sendGame(){if(!SB_ON||!pname)return;
   const body={pid,name:pname,score:+lastScore.toFixed(2),secs:+t.toFixed(2),grazes,combo:maxCombo,level,arena:arena.id,skin:skin.id,killed_by:killedBy||null};
   try{fetch(SB_URL+'/rest/v1/games',{method:'POST',keepalive:true,headers:{'apikey':SB_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(body)}).catch(()=>{})}catch(e){}}
