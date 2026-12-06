@@ -231,7 +231,7 @@ const ARENAS=[
 const lockTxt=(it,k)=>k==='s'?`Rekor ${it.need} sn`:`${Math.round(it.need/60)} dk oyna`;
 const progress=(it,k)=>k==='s'?best/it.need:totT/it.need;
 // TEST: yayınlamadan önce false yap, kilitler (rekor/oyun süresi) geri gelir
-const TEST_ALL=true;
+const TEST_ALL=false;
 const isOpen=(it,k)=>TEST_ALL||it.need===0||progress(it,k)>=1;
 let skin=SKINS.find(x=>x.id===LS('erkete-skin','buz'))||SKINS[0];
 let arena=ARENAS.find(x=>x.id===LS('erkete-arena','radar'))||ARENAS[0];
