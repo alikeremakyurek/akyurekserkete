@@ -137,9 +137,17 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @keyframes blink{50%{opacity:.35}}
 @keyframes toast{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-34px)}}
 @media(prefers-reduced-motion:reduce){.ov .tap,#toast.on{animation:none}#toast.on{opacity:1}}
+#intro{position:fixed;inset:0;z-index:20;background:#04080a}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.intro #start h1{opacity:0}
+.intro #start p,.intro #start .tap,.intro #start .sbtns,.intro .hud,.intro #time{opacity:0;animation:none;transition:none}
+#start h1.pop{animation:popIn .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes popIn{0%{opacity:0;transform:scale(.2) rotate(-8deg);filter:brightness(4) blur(4px)}40%{opacity:1;filter:brightness(2.2) blur(0)}70%{transform:scale(1.12) rotate(2deg)}100%{opacity:1;transform:none;filter:none}}
+.fadeup{animation:fu .5s ease-out both!important}
+@keyframes fu{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 </style>
 </head>
-<body>
+<body class="intro">
 <canvas id="c"></canvas>
 <div id="time">0.0<small>sn</small></div>
 <div class="hud"><div class="best" id="bestHud">Rekor: 0.0 sn</div><button id="mute" aria-label="Sesi aç/kapat">Ses</button></div>
@@ -898,5 +906,50 @@ requestAnimationFrame(frame);
 </script>requestAnimationFrame(frame);
 }
 </script>
+<div id="intro"><canvas id="ic"></canvas></div>
+<script>{
+const box=document.getElementById('intro'),cv=document.getElementById('ic');
+const SC=.35,W=Math.ceil(innerWidth*SC),H=Math.ceil(innerHeight*SC);cv.width=W;cv.height=H;
+const gl=cv.getContext('webgl',{premultipliedAlpha:false});
+let done=false;const T0=performance.now();
+let shown=false;function fin(){if(!done){done=true;box.remove()}reveal()}
+function reveal(){if(shown)return;shown=true;document.body.classList.remove('intro');
+ document.querySelector('#start h1').classList.add('pop');
+ [...document.querySelectorAll('#start p,#start .tap,#start .sbtns,.hud,#time')].forEach((e,i)=>{e.classList.add('fadeup');e.style.animationDelay=(.25+i*.07)+'s';setTimeout(()=>{e.classList.remove('fadeup');e.style.animationDelay=''},1200)})}
+box.addEventListener('pointerdown',e=>{e.stopPropagation();fin()});
+if(!gl){setTimeout(fin,300)}else{
+const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const fs=`precision mediump float;uniform vec2 R;uniform float T,S,A;
+void main(){vec2 uv=(gl_FragCoord.xy-.5*R)/min(R.x,R.y);
+ float r=length(uv),a=atan(uv.y,uv.x);
+ a+=S/(r+.15);
+ vec2 q=vec2(cos(a),sin(a))*r*3.;
+ for(int i=0;i<4;i++){q+=.55*vec2(sin(q.y*1.7+T*.9),cos(q.x*1.5-T*.7));}
+ float v=.5+.5*sin(q.x+q.y);
+ float w=smoothstep(.35,.65,v);
+ vec3 c1=vec3(.016,.04,.05),c2=vec3(.06,.42,.48),c3=vec3(.49,.95,1.);
+ vec3 col=mix(c1,c2,w);col=mix(col,c3,smoothstep(.86,.98,v)*.7);
+ col*=1.-.55*r;
+ float hole=smoothstep(A-.25,A,r);
+ gl_FragColor=vec4(col,hole);}`;
+function sh(t,src){const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){fin()}else{gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const L=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(L);gl.vertexAttribPointer(L,2,gl.FLOAT,false,0,0);
+const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uS=gl.getUniformLocation(pr,'S'),uA=gl.getUniformLocation(pr,'A');
+gl.viewport(0,0,W,H);gl.uniform2f(uR,W,H);
+let popped=false;
+function f(now){if(done)return;const t=(now-T0)/1000;if(t>.4)box.style.background='transparent';
+ // girdap: hızlı başlar, yavaşlar; 1.5 sn sonra ortadan delik açılıp oyuna geçer
+ const spin=6.*(1-Math.exp(-t*1.6));
+ const open=t<1.45?-1:Math.pow((t-1.45)/.7,1.6)*1.6-.05;
+ gl.uniform1f(uT,t);gl.uniform1f(uS,spin);gl.uniform1f(uA,open);
+ cv.style.opacity=Math.min(1,t/.35);
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,3);
+ if(t>1.6&&!popped){popped=true;reveal()}
+ if(t>2.35){fin();return}
+ requestAnimationFrame(f)}
+requestAnimationFrame(f)}}
+}</script>
 </body>
 </html>
