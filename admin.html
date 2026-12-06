@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Erkete · Kayıtlar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sade, özel bir yönetici defteri
+   IDEA: oyunun radar ekranında tutulan kayıt defteri
+   PICTURE: oyuncu tablosu, isme dokununca o kişinin oyun listesi
+   COLOUR and TYPE: oyunun koyu petrol zemini, buz camgöbeği, güneş sarısı; Chakra Petch
+   LAYOUT: tek sütun, telefonda rahat, üstte özet sayılar */
+:root{color-scheme:dark;--bg:#0c1517;--ink:#eef6f4;--ice:#7cf3ff;--sun:#ffd23f;--line:#ffffff1a;--card:#ffffff0a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Chakra Petch",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 40px}
+h1{margin:0;font-size:34px;line-height:1.05;color:var(--ice)}
+.sub{opacity:.65;font-size:14px;margin:4px 0 0}
+form{display:flex;flex-direction:column;gap:12px;margin-top:24px;max-width:340px}
+input{height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:500 16px inherit;font-family:inherit;padding:0 14px}
+input:focus{outline:none;border-color:var(--ice)}
+button{min-height:46px;border-radius:23px;border:0;background:var(--ice);color:#06221f;font:700 16px "Chakra Petch",sans-serif;padding:0 22px;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,tr:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.err{color:#ff7a8a;font-size:14px;min-height:1.2em}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.tools{display:flex;gap:8px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:20px 0}
+.kpi div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:26px;color:var(--ice);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi small{opacity:.7;font-size:13px}
+h2{font-size:20px;margin:26px 0 10px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:500;opacity:.6;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n,th.n{text-align:right}
+tbody tr.p{cursor:pointer}tbody tr.p:hover{background:#ffffff08}
+tr.sel{background:#7cf3ff14}
+td.nm{font-weight:700;color:var(--ice);white-space:normal}
+.scroll{overflow-x:auto}
+.empty{opacity:.6;padding:18px 0}
+.tag{font-size:12px;padding:2px 8px;border-radius:9px;background:#ffffff12}
+@media(max-width:560px){.kpi b{font-size:21px}td,th{padding:8px 5px;font-size:14px}.hm{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>Erkete kayıtları</h1><p class="sub">Sadece sana açık. Arkadaşların bu sayfayı göremez.</p></div>
+    <div class="tools" id="tools" hidden><button class="ghost" id="reload">Yenile</button><button class="ghost" id="logout">Çıkış</button></div>
+  </div>
+
+  <form id="login">
+    <input id="em" type="email" placeholder="E-posta" autocomplete="username" required>
+    <input id="pw" type="password" placeholder="Şifre" autocomplete="current-password" required>
+    <button type="submit">Giriş yap</button>
+    <div class="err" id="err"></div>
+  </form>
+
+  <section id="dash" hidden>
+    <div class="kpi" id="kpi"></div>
+    <h2>Oyuncular</h2>
+    <div class="scroll"><table><thead><tr><th>İsim</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n hm">Toplam süre</th><th class="n">Son oyun</th></tr></thead><tbody id="players"></tbody></table></div>
+    <h2 id="gTitle">Son oyunlar</h2>
+    <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th class="n hm">Kıl payı</th><th class="n hm">Seviye</th><th>Yakalayan</th><th class="hm">Arena</th></tr></thead><tbody id="games"></tbody></table></div>
+  </section>
+</main>
+<script>
+{
+// Supabase ayarları (oyundakiyle aynı)
+const SB_URL='https://bgztviybthhosxxwxews.supabase.co',SB_KEY='sb_publishable_8REcGscbIBoDtlOa6cpiig_gahmug7U';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtT=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} sa ${m} dk`:m?`${m} dk ${s} sn`:`${s} sn`};
+const ago=d=>{const s=(Date.now()-d)/1000;if(s<60)return'az önce';if(s<3600)return Math.floor(s/60)+' dk önce';if(s<86400)return Math.floor(s/3600)+' sa önce';return Math.floor(s/86400)+' gün önce'};
+const when=d=>d.toLocaleString('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+const AR={radar:'Radar',uzay:'Derin uzay',lav:'Lav',sakura:'Sakura gecesi',ada:'Ada'};
+let tok=null,rows=[],sel=null;
+try{tok=sessionStorage.getItem('erk-tok')}catch(e){}
+
+async function login(email,password){
+  const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.msg||'Giriş olmadı');
+  tok=j.access_token;try{sessionStorage.setItem('erk-tok',tok)}catch(e){}
+}
+async function load(){
+  const all=[];for(let off=0;;off+=1000){
+    const r=await fetch(SB_URL+'/rest/v1/games?select=*&order=created_at.desc',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,Range:`${off}-${off+999}`}});
+    if(r.status===401||r.status===403){logout();throw new Error('Oturum bitti, tekrar giriş yap')}
+    const j=await r.json();if(!r.ok)throw new Error(j.message||'Veri alınamadı');all.push(...j);if(j.length<1000)break}
+  rows=all.map(g=>({...g,d:new Date(g.created_at)}));render();
+}
+function render(){
+  const by={};for(const g of rows){const p=by[g.pid]||(by[g.pid]={pid:g.pid,name:g.name,best:0,n:0,secs:0,last:g.d});p.n++;p.secs+=g.secs;p.best=Math.max(p.best,g.score);if(g.d>p.last){p.last=g.d;p.name=g.name}}
+  const ps=Object.values(by).sort((a,b)=>b.best-a.best);
+  const today=new Date();today.setHours(0,0,0,0);
+  $('kpi').innerHTML=`<div><b>${ps.length}</b><small>Oyuncu</small></div><div><b>${rows.length}</b><small>Toplam oyun</small></div><div><b>${rows.filter(g=>g.d>=today).length}</b><small>Bugün</small></div>`;
+  $('players').innerHTML=ps.length?ps.map((p,i)=>`<tr class="p${sel===p.pid?' sel':''}" tabindex="0" data-pid="${esc(p.pid)}"><td class="nm">${i+1}. ${esc(p.name)}</td><td class="n">${p.best.toFixed(1)} sn</td><td class="n">${p.n}</td><td class="n hm">${fmtT(p.secs)}</td><td class="n">${ago(p.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Henüz kayıt yok. Arkadaşların oynadıkça burada görünecek.</td></tr>';
+  const gs=sel?rows.filter(g=>g.pid===sel):rows.slice(0,100);
+  $('gTitle').textContent=sel?`${by[sel]?.name||''} · tüm oyunları (${gs.length})`:'Son 100 oyun';
+  $('games').innerHTML=gs.map(g=>`<tr><td>${when(g.d)}</td><td>${esc(g.name)}</td><td class="n">${(+g.score).toFixed(1)}</td><td class="n hm">${g.grazes}</td><td class="n hm">${g.level}</td><td>${esc(g.killed_by||'')}</td><td class="hm"><span class="tag">${esc(AR[g.arena]||g.arena||'')}</span></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Oyun yok.</td></tr>';
+}
+function show(on){$('login').hidden=on;$('dash').hidden=!on;$('tools').hidden=!on}
+function logout(){tok=null;try{sessionStorage.removeItem('erk-tok')}catch(e){}show(false)}
+$('login').addEventListener('submit',async e=>{e.preventDefault();$('err').textContent='';
+  if(!SB_URL||!SB_KEY){$('err').textContent='Supabase ayarları girilmemiş.';return}
+  try{await login($('em').value.trim(),$('pw').value);show(true);await load()}catch(x){$('err').textContent=x.message}});
+$('players').addEventListener('click',e=>{const tr=e.target.closest('tr[data-pid]');if(!tr)return;sel=sel===tr.dataset.pid?null:tr.dataset.pid;render()});
+$('players').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+$('reload').addEventListener('click',()=>load().catch(x=>alert(x.message)));
+$('logout').addEventListener('click',logout);
+if(tok){show(true);load().catch(x=>{$('err').textContent=x.message})}
+}
+</script>
+</body>
+</html>
