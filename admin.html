@@ -86,6 +86,9 @@ tr.susrow td{background:#ff7a8a12}
     <h2 id="gTitle">Son oyunlar</h2>
     <div class="noteRow" id="noteRow" hidden><input id="noteIn" maxlength="40" placeholder="Bu cihaz kimin? Örn: Mert telefon"><button class="ghost" id="noteSave">Kaydet</button><button class="ghost danger" id="banBtn">Engelle</button><small>Not sadece bu tarayıcıda saklanır, kimse görmez.</small></div>
     <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th class="n hm">Kıl payı</th><th class="n hm">Seviye</th><th>Yakalayan</th><th class="hm">Arena</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
+    <h2>Reddedilen skorlar</h2>
+    <p class="sub" style="margin:-4px 0 10px">Sunucunun kabul etmediği oyunlar ve nedeni. Hile denemesi ya da bir hata olabilir.</p>
+    <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th>Neden</th></tr></thead><tbody id="rej"></tbody></table></div>
   </section>
 </main>
 <script>
@@ -98,7 +101,7 @@ const fmtT=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(s
 const ago=d=>{const s=(Date.now()-d)/1000;if(s<60)return'az önce';if(s<3600)return Math.floor(s/60)+' dk önce';if(s<86400)return Math.floor(s/3600)+' sa önce';return Math.floor(s/86400)+' gün önce'};
 const when=d=>d.toLocaleString('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
 const AR={radar:'Radar',uzay:'Derin uzay',lav:'Lav',sakura:'Sakura gecesi',ada:'Ada'};
-let tok=null,rows=[],sel=null,bans=new Set(),susLim={};
+let tok=null,rows=[],sel=null,bans=new Set(),susLim={},rej=[];
 const H=()=>({apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=minimal'});
 try{tok=sessionStorage.getItem('erk-tok')}catch(e){}
 
@@ -114,6 +117,7 @@ async function load(){
     const j=await r.json();if(!r.ok)throw new Error(j.message||'Veri alınamadı');all.push(...j);if(j.length<1000)break}
   rows=all.map(g=>({...g,d:new Date(g.created_at)}));
   try{const r=await fetch(SB_URL+'/rest/v1/banned?select=pid',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});if(r.ok)bans=new Set((await r.json()).map(x=>x.pid))}catch(e){}
+  try{const r=await fetch(SB_URL+'/rest/v1/rejected?select=*&order=created_at.desc&limit=50',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});rej=r.ok?(await r.json()).map(g=>({...g,d:new Date(g.created_at)})):[]}catch(e){rej=[]}
   render();
 }
 let notes={};try{notes=JSON.parse(localStorage.getItem('erk-adm-notes')||'{}')}catch(e){}
@@ -132,6 +136,7 @@ function render(){
   const gs=sel?rows.filter(g=>g.pid===sel):rows.slice(0,100);
   $('gTitle').textContent=sel?`${by[sel]?.name||''} [${code(sel)}] · tüm oyunları (${gs.length})`:'Son 100 oyun';
   $('noteRow').hidden=!sel;if(sel){$('noteIn').value=notes[sel]||'';$('banBtn').textContent=bans.has(sel)?'Engeli kaldır':'Engelle'}
+  $('rej').innerHTML=rej.map(g=>`<tr><td>${when(g.d)}</td><td>${esc(g.name)}${chip(g.pid)}</td><td class="n">${g.score==null?'':(+g.score).toFixed(1)}</td><td style="white-space:normal">${esc(g.reason)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Reddedilen skor yok.</td></tr>';
   $('games').innerHTML=gs.map(g=>`<tr${(+g.score)>susLim[g.pid]?' class="susrow"':''}><td>${when(g.d)}</td><td>${esc(g.name)}${chip(g.pid)}</td><td class="n">${(+g.score).toFixed(1)}</td><td class="n hm">${g.grazes}</td><td class="n hm">${g.level}</td><td>${esc(g.killed_by||'')}</td><td class="hm"><span class="tag">${esc(AR[g.arena]||g.arena||'')}</span></td><td><button class="x" data-del="${esc(g.id)}">Sil</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Oyun yok.</td></tr>';
 }
 function show(on){$('login').hidden=on;$('dash').hidden=!on;$('tools').hidden=!on}
