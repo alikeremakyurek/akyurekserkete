@@ -1,5 +1,5 @@
 // Erkete TEST sürümü önbelleği (sadece kendi önbelleğini temizler). Sayfa önce internetten denenir (güncellemeler hemen gelsin), yoksa önbellekten açılır.
-const C='erkete-test-v6';
+const C='erkete-test-v7';
 const CORE=['./','./index.html','./manifest.webmanifest','../icon-192.png','../icon-512.png','../icon-maskable-512.png','../apple-touch-icon.png','../favicon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('erkete-test-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
