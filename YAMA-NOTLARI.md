@@ -4,7 +4,7 @@ Her cuma sabahı yayın. Geliştirmeler `gelistirme` dalında birikir, cuma ali 
 
 ## Sıradaki yama (cuma)
 
-- (henüz değişiklik yok)
+- Yeni arena: **Kanlı ay** (göl üstünde kanlı dolunay, yüzen kağıt fenerler, torii ve pagoda; mermiler kunai; sakin göl + uzak tapınak çanı sesi). Kilit: 35 dk oyna (ali onaylayacak)
 
 ## Yayınlananlar
 
