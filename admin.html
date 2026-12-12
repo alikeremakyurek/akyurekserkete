@@ -53,6 +53,15 @@ button.x{min-height:30px;padding:0 10px;font-size:12px;border-radius:15px;backgr
 button.danger{color:#ff7a8a;border-color:#ff7a8a66}
 tr.susrow td{background:#ff7a8a12}
 .tag{font-size:12px;padding:2px 8px;border-radius:9px;background:#ffffff12}
+.prof{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.prof>div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+.prof b{display:block;font-size:20px;color:var(--ice);font-variant-numeric:tabular-nums;line-height:1.15}
+.prof small{opacity:.7;font-size:12px}.prof .wide{grid-column:1/-1}
+.prof .wide p{margin:4px 0 0;font-size:14px;line-height:1.6}
+.mk{display:inline-block;font-size:13px;padding:2px 9px;border-radius:9px;background:#ffd23f22;color:var(--sun);margin:3px 4px 0 0;white-space:nowrap}
+.mk i{font-style:normal;opacity:.65;font-size:11px;margin-left:5px}
+.hint{font-size:13px;opacity:.75;background:#ffd23f14;border:1px solid #ffd23f44;border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.ev td{white-space:normal}
 @media(max-width:560px){.kpi b{font-size:21px}td,th{padding:8px 5px;font-size:14px}.hm{display:none}}
 </style>
 </head>
@@ -83,9 +92,19 @@ tr.susrow td{background:#ff7a8a12}
       <p><span class="lb" style="margin:0;color:var(--ice)">(not)</span> Bir oyuncuya dokunup yazdığın not. Sadece senin tarayıcında durur.</p>
     </div>
     <div class="scroll"><table><thead><tr><th>İsim</th><th class="n">Rekor</th><th class="n">Oyun</th><th class="n hm">Toplam süre</th><th class="n">Son oyun</th></tr></thead><tbody id="players"></tbody></table></div>
+    <div id="profBox" hidden>
+      <h2 id="pTitle">Profil</h2>
+      <div class="prof" id="prof"></div>
+      <div id="evWrap"><h3 style="font-size:16px;margin:4px 0 8px">Çark, dükkan ve isim geçmişi</h3>
+      <div class="scroll"><table class="ev"><thead><tr><th>Zaman</th><th>Olay</th><th class="n">Kalan parça</th></tr></thead><tbody id="evs"></tbody></table></div></div>
+    </div>
+    <h2>Maske sahipleri</h2>
+    <p class="sub" style="margin:-4px 0 10px">Kimin hangi maskesi var. "sadece oynadı" = profil gelmeden önce o maskeyle oyun kaydı görülmüş.</p>
+    <div class="hint" id="pfHint" hidden></div>
+    <div class="scroll"><table><thead><tr><th>Maske</th><th>Nereden</th><th>Sahipleri</th></tr></thead><tbody id="owners"></tbody></table></div>
     <h2 id="gTitle">Son oyunlar</h2>
     <div class="noteRow" id="noteRow" hidden><input id="noteIn" maxlength="40" placeholder="Bu cihaz kimin? Örn: Mert telefon"><button class="ghost" id="noteSave">Kaydet</button><button class="ghost danger" id="banBtn">Engelle</button><small>Not sadece bu tarayıcıda saklanır, kimse görmez.</small></div>
-    <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th class="n hm">Kıl payı</th><th class="n hm">Seviye</th><th>Yakalayan</th><th class="hm">Arena</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th class="n hm">Kıl payı</th><th class="n hm">Seviye</th><th>Nokta</th><th>Yakalayan</th><th class="hm">Arena</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
     <h2>Reddedilen skorlar</h2>
     <p class="sub" style="margin:-4px 0 10px">Sunucunun kabul etmediği oyunlar ve nedeni. Hile denemesi ya da bir hata olabilir.</p>
     <div class="scroll"><table><thead><tr><th>Zaman</th><th>İsim</th><th class="n">Skor</th><th>Neden</th></tr></thead><tbody id="rej"></tbody></table></div>
@@ -100,8 +119,15 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtT=sec=>{sec=Math.round(sec);const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h} sa ${m} dk`:m?`${m} dk ${s} sn`:`${s} sn`};
 const ago=d=>{const s=(Date.now()-d)/1000;if(s<60)return'az önce';if(s<3600)return Math.floor(s/60)+' dk önce';if(s<86400)return Math.floor(s/3600)+' sa önce';return Math.floor(s/86400)+' gün önce'};
 const when=d=>d.toLocaleString('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-const AR={radar:'Radar',uzay:'Derin uzay',lav:'Lav',sakura:'Sakura gecesi',ada:'Ada'};
-let tok=null,rows=[],sel=null,bans=new Set(),susLim={},rej=[];
+const AR={radar:'Radar',uzay:'Derin uzay',lav:'Lav',sakura:'Sakura gecesi',ada:'Ada',kanliay:'Kanlı ay',col:'Çöl fırtınası',mezarlik:'Mezarlık',neon:'Neon ızgara',retro:'Retro'};
+// noktalar ve maskeler (oyundaki SKINS + WDOTS ile aynı id'ler). src: w çark, s dükkan, g hediye
+const SK={buz:'Buz',elektrik:'Elektrik',sakura:'Sakura',karadelik:'Kara delik',gunes:'Güneş',kurukafa:'Kurukafa',toksik:'Toksik'};
+const MASKS=[{id:'sparta',n:'Spartalı',src:'Çark'},{id:'sipahi',n:'Sipahi',src:'Çark'},{id:'shogun',n:'Shogun',src:'Çark (arşiv)'},{id:'mumya',n:'Mumya',src:'Çark (arşiv)'},{id:'tengu',n:'Tengu',src:'Çark (eski)'},
+  {id:'noh',n:'Kız maskesi',src:'Dükkan · 4'},{id:'hannya',n:'Hannya',src:'Dükkan · 7'},{id:'kitsune',n:'Kitsune',src:'Dükkan · 10'},{id:'vampir',n:'Vampir',src:'Dükkan · 13'},{id:'beyazoni',n:'Beyaz oni',src:'Dükkan · 16'},{id:'goat',n:'GOAT 10',src:'Hediye'}];
+for(const m of MASKS)SK[m.id]=m.n;
+const MASK=Object.fromEntries(MASKS.map(m=>[m.id,m]));
+const EVN={p2:'+2 parça',p3:'+3 parça',p5:'+5 parça',r:'Tekrar çevir',x:'Pas'};
+let tok=null,rows=[],sel=null,bans=new Set(),susLim={},rej=[],profs={},evs=[],pfErr='';
 const H=()=>({apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=minimal'});
 try{tok=sessionStorage.getItem('erk-tok')}catch(e){}
 
@@ -117,6 +143,9 @@ async function load(){
     const j=await r.json();if(!r.ok)throw new Error(j.message||'Veri alınamadı');all.push(...j);if(j.length<1000)break}
   rows=all.map(g=>({...g,d:new Date(g.created_at)}));
   try{const r=await fetch(SB_URL+'/rest/v1/banned?select=pid',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});if(r.ok)bans=new Set((await r.json()).map(x=>x.pid))}catch(e){}
+  pfErr='';try{const r=await fetch(SB_URL+'/rest/v1/profiles?select=*',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});
+    if(r.ok){profs={};for(const p of await r.json())profs[p.pid]={...p,d:new Date(p.updated_at),c:new Date(p.created_at)}}else{profs={};pfErr=r.status===404?'sql':'err'}}catch(e){profs={};pfErr='err'}
+  try{const r=await fetch(SB_URL+'/rest/v1/profile_events?select=*&order=id.desc&limit=3000',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});evs=r.ok?(await r.json()).map(e=>({...e,d:new Date(e.client_at||e.at)})):[]}catch(e){evs=[]}
   try{const r=await fetch(SB_URL+'/rest/v1/rejected?select=*&order=created_at.desc&limit=50',{headers:{apikey:SB_KEY,Authorization:'Bearer '+tok}});rej=r.ok?(await r.json()).map(g=>({...g,d:new Date(g.created_at)})):[]}catch(e){rej=[]}
   render();
 }
@@ -127,6 +156,7 @@ function chip(pid){return `<span class="dv" style="background:hsl(${hue(pid)} 80
 function lbl(pid){return notes[pid]?`<span class="lb">(${esc(notes[pid])})</span>`:''}
 function render(){
   const by={};for(const g of rows){const p=by[g.pid]||(by[g.pid]={pid:g.pid,name:g.name,best:0,n:0,secs:0,last:g.d});p.n++;p.secs+=g.secs;p.best=Math.max(p.best,g.score);if(g.d>p.last){p.last=g.d;p.name=g.name}}
+  for(const p of Object.values(profs))if(!by[p.pid])by[p.pid]={pid:p.pid,name:p.name||'?',best:0,n:0,secs:0,last:p.d};
   const ps=Object.values(by).sort((a,b)=>b.best-a.best);
   susLim={};for(const p of ps){const o=Math.max(0,...ps.filter(q=>q!==p).map(q=>q.best));susLim[p.pid]=o>0?o*1.5:Infinity}
   const nc={};for(const p of ps){const k=p.name.trim().toLocaleLowerCase('tr');nc[k]=(nc[k]||0)+1}
@@ -135,9 +165,42 @@ function render(){
   $('players').innerHTML=ps.length?ps.map((p,i)=>`<tr class="p${sel===p.pid?' sel':''}" tabindex="0" data-pid="${esc(p.pid)}"><td class="nm">${i+1}. ${esc(p.name)}${lbl(p.pid)}${chip(p.pid)}${nc[p.name.trim().toLocaleLowerCase('tr')]>1?'<span class="same">aynı isim</span>':''}${p.best>susLim[p.pid]?'<span class="sus">şüpheli</span>':''}${bans.has(p.pid)?'<span class="ban">engelli</span>':''}</td><td class="n">${p.best.toFixed(1)} sn</td><td class="n">${p.n}</td><td class="n hm">${fmtT(p.secs)}</td><td class="n">${ago(p.last)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">Henüz kayıt yok. Arkadaşların oynadıkça burada görünecek.</td></tr>';
   const gs=sel?rows.filter(g=>g.pid===sel):rows.slice(0,100);
   $('gTitle').textContent=sel?`${by[sel]?.name||''} [${code(sel)}] · tüm oyunları (${gs.length})`:'Son 100 oyun';
+  renderOwners(by);renderProf(by);
   $('noteRow').hidden=!sel;if(sel){$('noteIn').value=notes[sel]||'';$('banBtn').textContent=bans.has(sel)?'Engeli kaldır':'Engelle'}
   $('rej').innerHTML=rej.map(g=>`<tr><td>${when(g.d)}</td><td>${esc(g.name)}${chip(g.pid)}</td><td class="n">${g.score==null?'':(+g.score).toFixed(1)}</td><td style="white-space:normal">${esc(g.reason)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">Reddedilen skor yok.</td></tr>';
-  $('games').innerHTML=gs.map(g=>`<tr${(+g.score)>susLim[g.pid]?' class="susrow"':''}><td>${when(g.d)}</td><td>${esc(g.name)}${chip(g.pid)}</td><td class="n">${(+g.score).toFixed(1)}</td><td class="n hm">${g.grazes}</td><td class="n hm">${g.level}</td><td>${esc(g.killed_by||'')}</td><td class="hm"><span class="tag">${esc(AR[g.arena]||g.arena||'')}</span></td><td><button class="x" data-del="${esc(g.id)}">Sil</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Oyun yok.</td></tr>';
+  $('games').innerHTML=gs.map(g=>`<tr${(+g.score)>susLim[g.pid]?' class="susrow"':''}><td>${when(g.d)}</td><td>${esc(g.name)}${chip(g.pid)}</td><td class="n">${(+g.score).toFixed(1)}</td><td class="n hm">${g.grazes}</td><td class="n hm">${g.level}</td><td>${MASK[g.skin]?`<span class="mk" style="margin:0">${esc(SK[g.skin])}</span>`:esc(SK[g.skin]||g.skin||'')}</td><td>${esc(g.killed_by||'')}</td><td class="hm"><span class="tag">${esc(AR[g.arena]||g.arena||'')}</span></td><td><button class="x" data-del="${esc(g.id)}">Sil</button></td></tr>`).join('')||'<tr><td colspan="9" class="empty">Oyun yok.</td></tr>';
+}
+function who(pid,by){const p=by[pid]||profs[pid]||{};return `<span style="white-space:nowrap">${esc(p.name||'?')}${chip(pid)}</span>`}
+function renderOwners(by){
+  $('pfHint').hidden=!pfErr;$('pfHint').innerHTML=pfErr==='sql'?'Profil tabloları henüz yok. <b>profil.sql</b> dosyasını Supabase\'de çalıştırınca parça, maske ve diğer bilgiler burada görünür.':'Profiller alınamadı, Yenile\'ye bas.';
+  const own={},played={};
+  for(const p of Object.values(profs))for(const id of (p.data&&Array.isArray(p.data.masks)?p.data.masks:[]))(own[id]||(own[id]=new Set)).add(p.pid);
+  for(const g of rows)if(MASK[g.skin]&&!(own[g.skin]&&own[g.skin].has(g.pid)))(played[g.skin]||(played[g.skin]=new Set)).add(g.pid);
+  $('owners').innerHTML=MASKS.filter(m=>own[m.id]||played[m.id]).map(m=>`<tr><td><span class="mk" style="margin:0">${esc(m.n)}</span></td><td>${esc(m.src)}</td><td style="white-space:normal">${[...(own[m.id]||[])].map(x=>who(x,by)).join(' ')}${[...(played[m.id]||[])].map(x=>who(x,by)+' <small style="opacity:.6">sadece oynadı</small>').join(' ')}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Henüz kimsenin maskesi yok.</td></tr>';
+}
+const dayTxt=w=>{const m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(w||'');return m?new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):'-'};
+function renderProf(by){const box=$('profBox');if(!sel){box.hidden=true;return}box.hidden=false;
+  const p=profs[sel],d=p&&p.data||{},pl=by[sel]||{};
+  $('pTitle').textContent=`${pl.name||p&&p.name||''} [${code(sel)}] · profil`;
+  const ev=evs.filter(e=>e.pid===sel);
+  if(!p){$('prof').innerHTML=`<div class="wide"><small>${pfErr==='sql'?'Profil tabloları henüz kurulmadı.':'Bu cihazdan henüz profil gelmedi. Oyunun yeni sürümünü açınca gelir.'}</small></div>`;$('evWrap').hidden=true;return}
+  $('evWrap').hidden=false;
+  const mEv={};for(const e of ev.slice().reverse())if((e.kind==='cark'||e.kind==='dukkan')&&MASK[e.item]&&!mEv[e.item])mEv[e.item]=e;
+  const masks=(Array.isArray(d.masks)?d.masks:[]).map(id=>{const e=mEv[id];return `<span class="mk">${esc(SK[id]||id)}<i>${e?(e.kind==='cark'?'çark':'dükkan')+' · '+when(e.d):'önceden'}</i></span>`}).join('')||'<span style="opacity:.6">Maskesi yok</span>';
+  const q=d.quest||{},kl=Object.entries(d.killers||{}).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>`${esc(k)} ${v}`).join(' · ')||'-';
+  const tr=d.trial&&d.trial.id?`${esc(d.trial.k==='a'?AR[d.trial.id]||d.trial.id:SK[d.trial.id]||d.trial.id)} (${d.trial.n} oyun)`:'Yok';
+  const box2=(v,l)=>`<div><b>${v}</b><small>${l}</small></div>`;
+  $('prof').innerHTML=[
+    box2(d.parca??0,'Parça'),box2((d.masks||[]).length,'Maske'),box2(((+d.best)||0).toFixed(1)+' sn','Rekor (telefonda)'),box2(d.games??0,'Oyun (telefonda)'),
+    box2(fmtT(d.tott||0),'Toplam süre (telefonda)'),box2(d.grazes??0,'Toplam kıl payı'),box2('x'+(d.combo??0),'En uzun kombo'),box2('Seviye '+(d.lvl??1),'En yüksek seviye'),
+    box2(esc(SK[d.skin]||d.skin||'-'),'Seçili nokta'),box2(esc(AR[d.arena]||d.arena||'-'),'Seçili arena'),box2(d.wx??0,'Ekstra çevirme hakkı'),box2(esc(dayTxt(d.wday)),'Son günlük çevirme'),
+    `<div class="wide"><small>Maskeleri</small><p>${masks}</p></div>`,
+    `<div class="wide"><small>Bu haftanın görevleri</small><p>Toplam ${fmtT(q.t||0)} · tek oyunda en iyi ${((+q.b)||0).toFixed(1)} sn · ${q.g||0} oyun · ${q.k||0} kıl payı</p></div>`,
+    `<div class="wide"><small>En çok öldüren</small><p>${kl}</p></div>`,
+    `<div class="wide"><small>Cihaz</small><p>Sürüm ${esc(d.v||'?')} · ${esc(d.plat||'?')} · ${d.app?'Ana ekran uygulaması':'Tarayıcı'} · Çark denemesi: ${tr}<br>İlk profil: ${when(p.c)} · Son güncelleme: ${ago(p.d)}</p></div>`
+  ].join('');
+  $('evs').innerHTML=ev.map(e=>{const t=e.kind==='cark'?'Çark: '+(MASK[e.item]?'<b>'+esc(SK[e.item])+'</b> maskesi':esc(EVN[e.item]||e.item)):e.kind==='dukkan'?'Dükkan: <b>'+esc(SK[e.item]||e.item)+'</b> aldı':e.kind==='isim'?'İsim değişti: '+esc(e.item):esc(e.kind+' '+(e.item||''));
+    return `<tr><td>${when(e.d)}</td><td>${t}</td><td class="n">${e.parca??''}</td></tr>`}).join('')||'<tr><td colspan="3" class="empty">Henüz olay yok.</td></tr>';
 }
 function show(on){$('login').hidden=on;$('dash').hidden=!on;$('tools').hidden=!on}
 function logout(){tok=null;try{sessionStorage.removeItem('erk-tok')}catch(e){}show(false)}
