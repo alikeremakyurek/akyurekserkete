@@ -3,8 +3,13 @@
 Sürüm numarası: bu cumaki yayın 0.2 (şimdiye kadarki her şey tek başlıkta, tarih yok). Sonraki her cuma +0.1 (0.3, 0.4...). 1.0 ali karar verince.
 Her cuma sabahı yayın. Geliştirmeler `gelistirme` dalında birikir, cuma ali onaylayınca `main`'e alınır.
 
-## Sıradaki yama (sürüm 0.3)
+## Sıradaki yama (sürüm 0.4)
 
+(henüz yok)
+
+## Yayınlananlar
+
+### 0.3 (18 Aralık 2026)
 - İYİLEŞTİRME: **Günlük çark renkleri canlandı** (arkadaşlar cansız buldu; ali "C · Parlak kontrast" seçeneğini seçti). Dilimler artık şeffaf değil: arena renginin açık ve koyu tonları sırayla, maske dilimleri ikinci renkte, dilimlerde hafif ışık (ortası açık, kenarı koyu), dış çember ve çizgiler ikinci renkte parlıyor. Tüm arenalarda. Çarkın sol yarısındaki ters (baş aşağı) yazılar düzeltildi, artık her dilimin yazısı düz okunuyor. (index.html drawWheel; önizleme: cark/cark-renk-secenekleri.pdf)
 - YENİ: **Çark maske rotasyonu** (ali'nin kararı): her cuma yamasında çarktaki 2 maske gider, 2 yeni maske gelir. Giden maskeler dükkana düşmez; kodları oyunda "ÇARK ROTASYONU + ARŞİV" bölümünde kalır (CARK = bu haftanın maskeleri, ARSIV = emekliler, ETKINLIK = özel günlerde tarih aralığıyla arşivden çarka geri koyma; etkinlik maskesi Pas dilimine oturur). Kazanmış olan herkeste kalır, dolapta arşivdeki maske sadece sahibine görünür. 0.3'te Mumya ve Shogun arşive gitti.
 - YENİ: Çarkta **Spartalı** (bronz Korint miğferi, enine kızıl sorguç, gölgede kor gözler; aurası halkada dönen 6 mızrak ucu, mermi yaklaşınca dışarı hamle yapar; ölümü: ekran kararır, maske büyür, üç dev mızrak üç yönden gelip saplanır, miğfer T yarığından ikiye ayrılır, sorguç telleri savrulur) ve **Sipahi** (Osmanlı çiçak miğferi, altın kakma, burun siperi, yanak plakaları; aurası altın kakma halka + kuyruklu dönen üç ok; ölümü: ok yağmuru miğfere saplanır, hilal kılıç darbesi kubbeyi yüzden ayırır, kubbe dönerek fırlar). Çark dilimleri: Spartalı %12, Sipahi %6. (taslaklar cark/rotasyon/, video cark/rotasyon/spartali-sipahi.mp4)
@@ -12,8 +17,6 @@ Her cuma sabahı yayın. Geliştirmeler `gelistirme` dalında birikir, cuma ali 
 - YENİ: **Haftalık görevler** (ali seçti: "B · ana ekranda şerit"). Ana ekranda düğmelerin altında ince şerit: "Haftalık görevler · N/4", kalan süre ve 4 ilerleme çubuğu (biten görev sarı). Dokununca görev ekranı açılır. Görevler ve ödüller (ali onayladı): toplam 30 dk hayatta kal (+2 parça), tek oyunda 60 sn hayatta kal (+3 parça; ekrandaki skor sayılır, kıl payı bonusu dahil), 60 oyun oyna (+1 parça), 200 kıl payı yap (+2 parça); 4'ünü de bitirene haftanın bonusu +1 çark hakkı. Haftada toplam 8 parça + 1 çevirme. Ödül görev bitince otomatik verilir, oyun sonu ekranında "Görev tamamlandı: … (+N parça)" yazar. Hafta her cuma 08:00 (İstanbul) yamayla birlikte yenilenir. İlerleme telefonda tutulur (erkete-quest; index.html QUESTS). (taslaklar gorevler/)
 - ARKA PLAN (oyuncu görmez, PATCHES'e yazılmaz): **Oyuncu profili**. Oyun telefondaki verisini (parça, maskeler, rekor, oyun sayısı, toplam süre, kıl payı, kombo, seviye, en çok öldüren, seçili nokta/arena, çark hakları, görev ilerlemesi, sürüm, iPhone/Android, uygulama/tarayıcı) Supabase'e gönderir; çark sonuçları ve dükkan alışverişleri olay olarak, isim değişiklikleri sunucuda otomatik kaydedilir. Admin'de oyuncuya dokununca profil + geçmiş, ayrıca "Maske sahipleri" tablosu ve oyun listesinde "Nokta" sütunu. **Yayından önce ali supabase/profil.sql'i çalıştırmış olmalı** (çalıştırılmadıysa oyun bozulmaz, olaylar telefonda bekler). İleride çark/parça hilesine karşı sunucu kontrolü bunun üstüne kurulacak.
 - Oyun içi PATCHES listesine 0.3 bölümü eklendi (yeni maskeler + çark renkleri + Çöl fırtınası + haftalık görevler).
-
-## Yayınlananlar
 
 ### 0.2 (11 Aralık 2026)
 - Yeni arena: **Kanlı ay** (göl üstünde kanlı dolunay, yüzen kağıt fenerler, torii ve pagoda; mermiler kunai; sakin göl + uzak tapınak çanı sesi). Kilit: 1 saat oyna
