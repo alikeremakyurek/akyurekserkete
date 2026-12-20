@@ -5,7 +5,10 @@ Her cuma sabahı yayın. Geliştirmeler `gelistirme` dalında birikir, cuma ali 
 
 ## Sıradaki yama (sürüm 0.4)
 
-(henüz yok)
+- YENİ: **Çark rotasyonu 0.4**: Spartalı ve Sipahi arşive gitti (kazananlarda kalır, dükkana düşmez). Yerlerine **Venedik** (%12 dilim) ve **Satürn** (%6 dilim) geldi. **Satürn şimdilik, kesin değil** (ali: değişebilir; Perşembe 24 Ara akşamı son karar sorulacak).
+- YENİ: Çarkta **Venedik** maskesi (Bauta: siyah üç köşeli şapka ve başlık, beyaz porselen yüz, altın işleme, ağızsız; gözlerde soğuk ışık). Aura: yavaş dönen altın işlemeli halka ve halkada dört mum; mermi yaklaşınca alevler büyür, kıl payında parlar. Ölüm: ekran kararır, maske büyür, dört mum söner ve dumanı tüter, porselen yüzde altın çatlaklar yayılır, maske altın kenarlı parçalara ayrılıp altın tozla dağılır. (taslaklar cark/rotasyon-04/, video venedik-aura-olum.mp4)
+- YENİ: Çarkta ilk maske dışı ödül **Satürn** (eğik halkalı gerçekçi gezegen, halkada akan parçacıklar). Aura: eğik yörüngede toz kuşağı, gezegenin önünden ve arkasından geçen iki ay; mermi yaklaşınca hızlanır, kıl payında halkadan dalga çıkar. Ölüm: ekran kararır, gezegen büyür, halka hızlanıp parçalanır, aylar sarmal çizip gezegene çarpar, gezegen kızarıp çatlar ve tek noktaya çöker; halka düzleminde dev şok dalgaları ve kutuplardan iki ışın. (video cark/rotasyon-04/saturn-aura-olum.mp4)
+- Oyun içi PATCHES listesine 0.4 bölümü eklendi.
 
 ## Yayınlananlar
 
