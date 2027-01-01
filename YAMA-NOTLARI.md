@@ -3,7 +3,11 @@
 Sürüm numarası: bu cumaki yayın 0.2 (şimdiye kadarki her şey tek başlıkta, tarih yok). Sonraki her cuma +0.1 (0.3, 0.4...). 1.0 ali karar verince.
 Her cuma sabahı yayın. Geliştirmeler `gelistirme` dalında birikir, cuma ali onaylayınca `main`'e alınır.
 
-## Sıradaki yama (sürüm 0.4)
+## Sıradaki yama (sürüm 0.5)
+
+- (boş) Hatırlatma: Venedik + Satürn değerlendirilecek; Odin ve Freya çarktan çıkıp ARSIV'e yazılacak.
+
+## Sürüm 0.4, yayınlandı (1 Ocak 2027 08:00, main, sw erkete-v14, kaynak canli/canli-kaynak-0.4.html)
 
 - YENİ: **Çark rotasyonu 0.4**: Spartalı ve Sipahi arşive gitti (kazananlarda kalır, dükkana düşmez). Yerlerine yılbaşına özel **Freya** (%12 dilim) ve **Odin** (%6 dilim) geldi; Pas dilimi normal. **Venedik ve Satürn 0.4'ten çıkarıldı** (ali, 31 Ara): kodları kaynakta duruyor (MK.bauta, MK.saturn; videolar cark/rotasyon-04/), 0.5'te (8 Ocak) birlikte değerlendirilecek.
 - YENİ: **Odin** (kuzgun başlık, tek göz, Huginn + Muninn, Gungnir). Aura: halkada uçan iki kuzgun, dönen rün çemberi, kar. Ölüm: tipi, tek göz buz ışığıyla yanar, kuzgunlar havalanır, rünler tutuşur, Gungnir gökten inip saplanır (buz çatlakları), Odin kara tüylere dağılır. Video cark/odin-freya/odin-aura-olum.mp4.
